@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  />
+  <title>Für dich 🌸</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #0f2a22;
+      --bg-mid: #2f5a42;
+      --bg-soft: #6f8d62;
+
+      --petal-a: #f2a2a7;
+      --petal-b: #d86f74;
+      --petal-c: #ffd8c5;
+      --center: #f3c96b;
+
+      --stem: #71b96c;
+      --stem-dark: #4f8f4c;
+      --leaf: #7bc96b;
+      --leaf-dark: #4c8b4b;
+
+      --paper: #e9d4b7;
+      --paper-dark: #c6a578;
+      --ribbon: #d97d7d;
+      --ribbon-dark: #b2555d;
+
+      --text: #fffafc;
+      --bubble-bg: rgba(255, 255, 255, 0.14);
+      --bubble-border: rgba(255, 198, 207, 0.65);
+      --bubble-shadow: rgba(120, 72, 84, 0.18);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255, 244, 188, 0.48), transparent 24%),
+        radial-gradient(circle at 50% 78%, rgba(160, 215, 142, 0.18), transparent 26%),
+        linear-gradient(180deg, #e6f3de 0%, #b8d9bf 45%, var(--bg-mid) 100%);
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Soft glow in background */
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 58%, rgba(255, 210, 175, 0.26), transparent 24%),
+        radial-gradient(circle at 50% 40%, rgba(142, 199, 144, 0.16), transparent 19%);
+      filter: blur(12px);
+      z-index: 0;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 208, 112, 0.95);
+      box-shadow: 0 0 8px rgba(255, 194, 82, 0.5);
+      animation: floatDot linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes floatDot {
+      0% {
+        transform: translateY(0px) scale(0.7);
+        opacity: 0.15;
+      }
+      50% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-25px) scale(1);
+        opacity: 0.05;
+      }
+    }
+
+    /* Message bubbles */
+    .message {
+      position: absolute;
+      z-index: 5;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: rgba(255, 249, 245, 0.96);
+      border: 2px solid rgba(216, 111, 116, 0.85);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.22),
+        0 0 20px rgba(255, 183, 197, 0.45),
+        inset 0 0 10px rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      color: #5f2c35;
+      max-width: 240px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.94);
+      animation: bubbleIn 0.9s ease forwards;
+    }
+
+    .m1 { top: 10%; left: 4%; animation-delay: 2.2s; }
+    .m2 { top: 18%; right: 4%; animation-delay: 2.6s; }
+    .m3 { bottom: 18%; left: 3%; animation-delay: 3s; }
+    .m4 { bottom: 22%; right: 3%; animation-delay: 3.4s; }
+
+    @keyframes bubbleIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Bouquet area */
+    .bouquet {
+      position: absolute;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(96vw, 520px);
+      height: min(76vh, 760px);
+      z-index: 3;
+    }
+
+    .bouquet-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: bottom center;
+      opacity: 0;
+      transform: translateY(36px) scale(0.94);
+      animation: bouquetIn 1.5s ease-out forwards;
+    }
+
+    @keyframes bouquetIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .sway {
+      transform-origin: bottom center;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+
+    /* Stems */
+    .stem {
+      position: absolute;
+      bottom: 132px;
+      left: 50%;
+      width: 8px;
+      height: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--stem-dark), var(--stem));
+      box-shadow: 0 0 8px rgba(88, 145, 89, 0.2);
+      transform-origin: bottom center;
+      animation: growStem 1.25s ease forwards;
+    }
+
+    @keyframes growStem {
+      to {
+        height: var(--h);
+      }
+    }
+
+    .s1 { --h: 275px; transform: translateX(-50%) rotate(-25deg); animation-delay: 0.15s; }
+    .s2 { --h: 320px; transform: translateX(-50%) rotate(-15deg); animation-delay: 0.28s; }
+    .s3 { --h: 355px; transform: translateX(-50%) rotate(-7deg); animation-delay: 0.42s; }
+    .s4 { --h: 380px; transform: translateX(-50%) rotate(0deg); animation-delay: 0.54s; }
+    .s5 { --h: 355px; transform: translateX(-50%) rotate(8deg); animation-delay: 0.68s; }
+    .s6 { --h: 320px; transform: translateX(-50%) rotate(17deg); animation-delay: 0.82s; }
+    .s7 { --h: 280px; transform: translateX(-50%) rotate(26deg); animation-delay: 0.96s; }
+
+    /* Leaves */
+    .leaf {
+      position: absolute;
+      width: 58px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--leaf), var(--leaf-dark));
+      border-radius: 70% 30% 70% 30%;
+      box-shadow: 0 0 10px rgba(120, 176, 110, 0.18);
+      opacity: 0;
+      animation: leafIn 0.75s ease forwards;
+      z-index: 2;
+    }
+
+    @keyframes leafIn {
+      from {
+        opacity: 0;
+        transform: scale(0.15) rotate(var(--rot));
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(var(--rot));
+      }
+    }
+
+    .l1 { left: 152px; bottom: 182px; --rot: 28deg; animation-delay: 1.0s; }
+    .l2 { left: 214px; bottom: 210px; --rot: -38deg; animation-delay: 1.14s; }
+    .l3 { left: 128px; bottom: 248px; --rot: 24deg; animation-delay: 1.28s; }
+    .l4 { left: 236px; bottom: 266px; --rot: -40deg; animation-delay: 1.42s; }
+    .l5 { left: 110px; bottom: 304px; --rot: 28deg; animation-delay: 1.56s; }
+    .l6 { left: 250px; bottom: 320px; --rot: -42deg; animation-delay: 1.70s; }
+    .l7 { left: 174px; bottom: 330px; --rot: 30deg; animation-delay: 1.48s; }
+    .l8 { left: 234px; bottom: 182px; --rot: -28deg; animation-delay: 1.2s; }
+
+    /* Flowers */
+    .flower {
+      position: absolute;
+      width: 104px;
+      height: 104px;
+      opacity: 1;
+      transform: scale(1);
+      z-index: 4;
+      filter: drop-shadow(0 10px 18px rgba(101, 67, 48, 0.14));
+      animation: flowerFloat 4.8s ease-in-out infinite;
+    }
+
+    .flower.small {
+      width: 88px;
+      height: 88px;
+    }
+
+    @keyframes bloom {
+      0% {
+        opacity: 0;
+        transform: scale(0.18) rotate(-16deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06) rotate(4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes flowerFloat {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
+    }
+
+    .f1 { left: 70px;  bottom: 340px; animation-delay: 1.7s, 3s; }
+    .f2 { left: 124px; bottom: 405px; animation-delay: 1.9s, 3.2s; }
+    .f3 { left: 180px; bottom: 440px; animation-delay: 2.1s, 3.4s; }
+    .f4 { left: 234px; bottom: 406px; animation-delay: 2.3s, 3.6s; }
+    .f5 { left: 290px; bottom: 340px; animation-delay: 2.5s, 3.8s; }
+    .f6 { left: 156px; bottom: 368px; animation-delay: 2.2s, 3.5s; }
+    .f7 { left: 214px; bottom: 366px; animation-delay: 2.4s, 3.7s; }
+
+    .petal {
+      position: absolute;
+      width: 44px;
+      height: 56px;
+      left: 30px;
+      top: 8px;
+      background: linear-gradient(145deg, var(--petal-c) 0%, var(--petal-a) 55%, var(--petal-b) 100%);
+      border-radius: 55% 45% 58% 42%;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.4), 0 2px 6px rgba(128, 79, 69, 0.12);
+      transform-origin: 50% 38px;
+    }
+
+    .flower.small .petal {
+      width: 38px;
+      height: 48px;
+      left: 25px;
+      top: 8px;
+      transform-origin: 50% 33px;
+    }
+
+    .petal:nth-child(1) { transform: rotate(0deg) translateY(-10px); }
+    .petal:nth-child(2) { transform: rotate(60deg) translateY(-10px); }
+    .petal:nth-child(3) { transform: rotate(120deg) translateY(-10px); }
+    .petal:nth-child(4) { transform: rotate(180deg) translateY(-10px); }
+    .petal:nth-child(5) { transform: rotate(240deg) translateY(-10px); }
+    .petal:nth-child(6) { transform: rotate(300deg) translateY(-10px); }
+
+    .center {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      left: 39px;
+      top: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff6c8 0%, #f2c96b 45%, #e4a93f 100%);
+      box-shadow: 0 0 12px rgba(242, 201, 107, 0.35);
+    }
+
+    .flower.small .center {
+      width: 22px;
+      height: 22px;
+      left: 33px;
+      top: 31px;
+    }
+
+    /* Bouquet wrapping */
+    .wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      height: 190px;
+      z-index: 1;
+      opacity: 0;
+      animation: wrapIn 0.8s ease forwards;
+      animation-delay: 1.1s;
+    }
+
+    @keyframes wrapIn {
+      to { opacity: 1; }
+    }
+
+    .paper-left,
+    .paper-right,
+    .paper-mid {
+      position: absolute;
+      bottom: 18px;
+      background: linear-gradient(180deg, var(--paper), var(--paper-dark));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+    }
+
+    .paper-left {
+      width: 126px;
+      height: 154px;
+      left: 16px;
+      clip-path: polygon(0 100%, 100% 0, 100% 100%);
+      transform: rotate(-8deg);
+      border-radius: 0 0 8px 18px;
+    }
+
+    .paper-right {
+      width: 126px;
+      height: 154px;
+      right: 16px;
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+      transform: rotate(8deg);
+      border-radius: 0 0 18px 8px;
+    }
+
+    .paper-mid {
+      width: 90px;
+      height: 105px;
+      left: 50%;
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      border-radius: 0 0 14px 14px;
+      opacity: 0.88;
+    }
+
+    .ribbon {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      width: 86px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--ribbon-dark), var(--ribbon));
+      box-shadow: 0 0 12px rgba(255, 115, 158, 0.25);
+    }
+
+    .ribbon::before,
+    .ribbon::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      width: 22px;
+      height: 34px;
+      background: linear-gradient(to bottom, var(--ribbon), var(--ribbon-dark));
+      border-radius: 0 0 12px 12px;
+    }
+
+    .ribbon::before {
+      left: 12px;
+      transform: rotate(12deg);
+    }
+
+    .ribbon::after {
+      right: 12px;
+      transform: rotate(-12deg);
+    }
+
+    .ground-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(155, 200, 124, 0.24) 0%, rgba(107, 154, 91, 0.1) 45%, transparent 75%);
+      filter: blur(12px);
+      z-index: 0;
+    }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+      .bouquet {
+        width: 98vw;
+        height: 72vh;
+        max-height: 720px;
+      }
+
+      .message {
+        font-size: 13px;
+        padding: 12px 16px;
+        max-width: 180px;
+      }
+
+      .m1 { top: 8%; left: 2%; }
+      .m2 { top: 17%; right: 2%; }
+      .m3 { bottom: 14%; left: 1%; }
+      .m4 { bottom: 18%; right: 1%; }
+    }
+
+    @media (max-width: 430px) {
+      .bouquet-inner {
+        transform: translateY(36px) scale(0.84);
+      }
+
+      @keyframes bouquetIn {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(0.84);
+        }
+      }
+
+      .message {
+        font-size: 12px;
+        padding: 10px 14px;
+        max-width: 155px;
+      }
+    }
+
+    @media (max-height: 740px) {
+      .bouquet {
+        height: 68vh;
+      }
+
+      .message {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="ambient-glow"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="message m1">Du bist mein Lieblingsmensch</div>
+    <div class="message m2">Jede Blume erinnert mich an dich</div>
+    <div class="message m3">Du machst meine Welt schöner</div>
+    <div class="message m4">Nur für dich ❤️</div>
+
+    <div class="bouquet">
+      <div class="ground-glow"></div>
+
+      <div class="bouquet-inner sway">
+        <!-- stems -->
+        <div class="stem s1"></div>
+        <div class="stem s2"></div>
+        <div class="stem s3"></div>
+        <div class="stem s4"></div>
+        <div class="stem s5"></div>
+        <div class="stem s6"></div>
+        <div class="stem s7"></div>
+
+        <!-- leaves -->
+        <div class="leaf l1"></div>
+        <div class="leaf l2"></div>
+        <div class="leaf l3"></div>
+        <div class="leaf l4"></div>
+        <div class="leaf l5"></div>
+        <div class="leaf l6"></div>
+        <div class="leaf l7"></div>
+        <div class="leaf l8"></div>
+
+        <!-- flowers -->
+        <div class="flower small f1">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower f2">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower f3">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower f4">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower small f5">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower small f6">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <div class="flower small f7">
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+          <div class="center"></div>
+        </div>
+
+        <!-- wrap -->
+        <div class="wrap">
+          <div class="paper-left"></div>
+          <div class="paper-right"></div>
+          <div class="paper-mid"></div>
+          <div class="ribbon"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const particles = document.getElementById("particles");
+
+    for (let i = 0; i < 48; i++) {
+      const p = document.createElement("div");
+      p.classList.add("particle");
+
+      const size = 2 + Math.random() * 3.5;
+      p.style.width = size + "px";
+      p.style.height = size + "px";
+
+      p.style.left = Math.random() * 100 + "%";
+      p.style.top = 18 + Math.random() * 78 + "%";
+      p.style.animationDuration = 3 + Math.random() * 4 + "s";
+      p.style.animationDelay = Math.random() * 4 + "s";
+      p.style.opacity = 0.15 + Math.random() * 0.8;
+
+      particles.appendChild(p);
+    }
+  </script>
+</body>
+</html>
